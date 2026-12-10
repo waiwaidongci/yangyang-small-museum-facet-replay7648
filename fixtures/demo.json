@@ -1,0 +1,413 @@
+[
+  {
+    "action": "stage-furniture-facet-edition",
+    "data": {
+      "name": "opening-edition",
+      "baseline": "bench-catalog",
+      "ttl": 90,
+      "budget": 175,
+      "min_sample": 1,
+      "scope_floor": 1,
+      "holdout_bp": 0,
+      "entries": [
+        {
+          "key": "bench-catalog",
+          "label": "bench-catalog public output",
+          "room": "north",
+          "facets": [
+            "oak",
+            "walnut"
+          ],
+          "audience": "guest",
+          "accessible": true
+        },
+        {
+          "key": "drawer-catalog",
+          "label": "drawer-catalog public output",
+          "room": "north",
+          "facets": [
+            "oak",
+            "walnut",
+            "iron"
+          ],
+          "audience": "guest",
+          "accessible": true
+        },
+        {
+          "key": "partial-row"
+        }
+      ]
+    },
+    "expect": {
+      "edition": 1,
+      "accepted": 2
+    }
+  },
+  {
+    "action": "publish-facet-edition",
+    "data": {
+      "edition": 1,
+      "epoch": 0,
+      "at": 80
+    },
+    "expect": {
+      "edition": 1,
+      "epoch": 1
+    }
+  },
+  {
+    "action": "bind-facet-counter",
+    "data": {
+      "scope": "spring-gallery",
+      "key": "bench-catalog",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "ingest-facet-histogram",
+    "data": {
+      "scope": "spring-gallery",
+      "key": "bench-catalog",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "total": 16,
+        "histogram": {
+          "oak": 8,
+          "walnut": 8
+        }
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "bind-facet-counter",
+    "data": {
+      "scope": "spring-gallery",
+      "key": "drawer-catalog",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "ingest-facet-histogram",
+    "data": {
+      "scope": "spring-gallery",
+      "key": "drawer-catalog",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "total": 21,
+        "histogram": {
+          "oak": 8,
+          "walnut": 10,
+          "iron": 3
+        },
+        "unclassified": 0
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "search-furniture-facets",
+    "data": {
+      "scope": "spring-gallery",
+      "at": 110,
+      "receipt": "result-1",
+      "room": "north",
+      "wanted": [
+        "oak",
+        "iron"
+      ],
+      "audience": "guest",
+      "accessible": true
+    },
+    "expect": {
+      "selected": "drawer-catalog",
+      "epoch": 1
+    }
+  },
+  {
+    "action": "record-facet-visit",
+    "data": {
+      "receipt": "result-1",
+      "event": "feedback-1",
+      "at": 112,
+      "received": 113,
+      "label": "item_opened"
+    },
+    "expect": {
+      "recorded": true,
+      "item": "drawer-catalog"
+    }
+  },
+  {
+    "action": "ingest-facet-histogram",
+    "data": {
+      "scope": "spring-gallery",
+      "key": "drawer-catalog",
+      "generation": 1,
+      "sequence": 2,
+      "schema": 2,
+      "at": 120,
+      "payload": {
+        "total": 25,
+        "histogram": {
+          "oak": 8,
+          "walnut": 10,
+          "iron": 3
+        },
+        "unclassified": 0
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "spring-gallery",
+      "at": 121,
+      "receipt": "degraded",
+      "room": "north",
+      "wanted": [
+        "oak",
+        "iron"
+      ],
+      "audience": "guest",
+      "accessible": true
+    },
+    "expect": {
+      "violations": 1,
+      "findings": [
+        {
+          "key": "drawer-catalog",
+          "causes": [
+            "facet_mass_disagreement"
+          ],
+          "generation": 1,
+          "sequence": 2,
+          "state": "fresh",
+          "observed_at": 120
+        }
+      ]
+    }
+  },
+  {
+    "action": "search-furniture-facets",
+    "data": {
+      "scope": "spring-gallery",
+      "at": 121,
+      "receipt": "degraded",
+      "room": "north",
+      "wanted": [
+        "oak",
+        "iron"
+      ],
+      "audience": "guest",
+      "accessible": true
+    },
+    "expect": {
+      "selected": "bench-catalog"
+    }
+  },
+  {
+    "action": "compare-receipt-inputs",
+    "data": {
+      "receipt": "result-1",
+      "at": 121
+    },
+    "expect": {
+      "repeatable_inputs": false
+    }
+  },
+  {
+    "action": "ingest-facet-histogram",
+    "data": {
+      "scope": "spring-gallery",
+      "key": "drawer-catalog",
+      "generation": 1,
+      "sequence": 3,
+      "schema": 2,
+      "at": 122,
+      "payload": {
+        "total": 21,
+        "histogram": {
+          "oak": 8,
+          "walnut": 10,
+          "iron": 3
+        },
+        "unclassified": 0
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "spring-gallery",
+      "at": 123,
+      "receipt": "recovered",
+      "room": "north",
+      "wanted": [
+        "oak",
+        "iron"
+      ],
+      "audience": "guest",
+      "accessible": true
+    },
+    "expect": {
+      "violations": 0,
+      "findings": []
+    }
+  },
+  {
+    "action": "search-furniture-facets",
+    "data": {
+      "scope": "spring-gallery",
+      "at": 123,
+      "receipt": "recovered",
+      "room": "north",
+      "wanted": [
+        "oak",
+        "iron"
+      ],
+      "audience": "guest",
+      "accessible": true
+    },
+    "expect": {
+      "selected": "drawer-catalog"
+    }
+  },
+  {
+    "action": "stage-furniture-facet-edition",
+    "data": {
+      "name": "afternoon-facets",
+      "baseline": "bench-catalog",
+      "ttl": 90,
+      "budget": 175,
+      "min_sample": 1,
+      "scope_floor": 1,
+      "holdout_bp": 0,
+      "entries": [
+        {
+          "key": "bench-catalog",
+          "label": "bench collection public view",
+          "room": "north",
+          "facets": [
+            "oak",
+            "walnut"
+          ],
+          "audience": "guest",
+          "accessible": true
+        },
+        {
+          "key": "drawer-catalog",
+          "label": "drawer-catalog public output",
+          "room": "north",
+          "facets": [
+            "oak",
+            "walnut",
+            "iron"
+          ],
+          "audience": "guest",
+          "accessible": true
+        },
+        {
+          "key": "partial-row"
+        }
+      ]
+    },
+    "expect": {
+      "edition": 2
+    }
+  },
+  {
+    "action": "publish-facet-edition",
+    "data": {
+      "edition": 2,
+      "epoch": 1,
+      "at": 125
+    },
+    "error": 409
+  },
+  {
+    "action": "mirror-search-query",
+    "data": {
+      "scope": "spring-gallery",
+      "at": 124,
+      "receipt": "mirror-1",
+      "room": "north",
+      "wanted": [
+        "oak",
+        "iron"
+      ],
+      "audience": "guest",
+      "accessible": true,
+      "edition": 2
+    },
+    "expect": {
+      "unsafe": false,
+      "lost": []
+    }
+  },
+  {
+    "action": "publish-facet-edition",
+    "data": {
+      "edition": 2,
+      "epoch": 1,
+      "at": 125
+    },
+    "expect": {
+      "edition": 2,
+      "epoch": 2
+    }
+  },
+  {
+    "action": "ingest-facet-histogram",
+    "data": {
+      "scope": "spring-gallery",
+      "key": "drawer-catalog",
+      "generation": 1,
+      "sequence": 4,
+      "schema": 2,
+      "at": 121,
+      "payload": {
+        "total": 21,
+        "histogram": {
+          "oak": 8,
+          "walnut": 10,
+          "iron": 3
+        },
+        "unclassified": 0
+      }
+    },
+    "error": 409
+  },
+  {
+    "action": "sample-outcomes",
+    "data": {
+      "scope": "spring-gallery",
+      "epoch": 1,
+      "at": 129
+    }
+  }
+]

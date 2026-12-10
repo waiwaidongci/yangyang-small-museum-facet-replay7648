@@ -1,0 +1,154 @@
+@base = http://127.0.0.1:19914
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-furniture-facet-edition
+Content-Type: application/json
+
+{
+  "name": "opening-edition",
+  "baseline": "bench-catalog",
+  "ttl": 90,
+  "budget": 175,
+  "min_sample": 1,
+  "scope_floor": 1,
+  "holdout_bp": 0,
+  "entries": [
+    {
+      "key": "bench-catalog",
+      "label": "bench-catalog public output",
+      "room": "north",
+      "facets": [
+        "oak",
+        "walnut"
+      ],
+      "audience": "guest",
+      "accessible": true
+    },
+    {
+      "key": "drawer-catalog",
+      "label": "drawer-catalog public output",
+      "room": "north",
+      "facets": [
+        "oak",
+        "walnut",
+        "iron"
+      ],
+      "audience": "guest",
+      "accessible": true
+    },
+    {
+      "key": "partial-row"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/publish-facet-edition
+Content-Type: application/json
+
+{
+  "edition": 1,
+  "epoch": 0,
+  "at": 80
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/bind-facet-counter
+Content-Type: application/json
+
+{
+  "scope": "spring-gallery",
+  "key": "bench-catalog",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/ingest-facet-histogram
+Content-Type: application/json
+
+{
+  "scope": "spring-gallery",
+  "key": "bench-catalog",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 1,
+  "at": 100,
+  "payload": {
+    "total": 16,
+    "histogram": {
+      "oak": 8,
+      "walnut": 8
+    }
+  }
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/bind-facet-counter
+Content-Type: application/json
+
+{
+  "scope": "spring-gallery",
+  "key": "drawer-catalog",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/ingest-facet-histogram
+Content-Type: application/json
+
+{
+  "scope": "spring-gallery",
+  "key": "drawer-catalog",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 2,
+  "at": 100,
+  "payload": {
+    "total": 21,
+    "histogram": {
+      "oak": 8,
+      "walnut": 10,
+      "iron": 3
+    },
+    "unclassified": 0
+  }
+}
+
+###
+
+# 7. Expected HTTP 200
+POST {{base}}/v1/actions/search-furniture-facets
+Content-Type: application/json
+
+{
+  "scope": "spring-gallery",
+  "at": 110,
+  "receipt": "result-1",
+  "room": "north",
+  "wanted": [
+    "oak",
+    "iron"
+  ],
+  "audience": "guest",
+  "accessible": true
+}

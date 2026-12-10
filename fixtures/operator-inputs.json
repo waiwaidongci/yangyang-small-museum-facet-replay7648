@@ -1,0 +1,89 @@
+{
+  "edition": {
+    "name": "opening-edition",
+    "baseline": "bench-catalog",
+    "ttl": 90,
+    "budget": 175,
+    "min_sample": 1,
+    "scope_floor": 1,
+    "holdout_bp": 0,
+    "entries": [
+      {
+        "key": "bench-catalog",
+        "label": "bench-catalog public output",
+        "room": "north",
+        "facets": [
+          "oak",
+          "walnut"
+        ],
+        "audience": "guest",
+        "accessible": true
+      },
+      {
+        "key": "drawer-catalog",
+        "label": "drawer-catalog public output",
+        "room": "north",
+        "facets": [
+          "oak",
+          "walnut",
+          "iron"
+        ],
+        "audience": "guest",
+        "accessible": true
+      },
+      {
+        "key": "partial-row"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "scope": "spring-gallery",
+      "key": "bench-catalog",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "total": 16,
+        "histogram": {
+          "oak": 8,
+          "walnut": 8
+        }
+      }
+    },
+    {
+      "scope": "spring-gallery",
+      "key": "drawer-catalog",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "total": 21,
+        "histogram": {
+          "oak": 8,
+          "walnut": 10,
+          "iron": 3
+        },
+        "unclassified": 0
+      }
+    }
+  ],
+  "request": {
+    "scope": "spring-gallery",
+    "at": 110,
+    "receipt": "result-1",
+    "room": "north",
+    "wanted": [
+      "oak",
+      "iron"
+    ],
+    "audience": "guest",
+    "accessible": true
+  },
+  "disagreement": {
+    "total": 25
+  },
+  "expected_cause": "facet_mass_disagreement"
+}
