@@ -64,7 +64,8 @@ def main(argv=None):
             result = maintenance.execute(args)
         else:
             app = Application(args.db, workflow.configure, workflow.ACTIONS,
-                              getattr(workflow, "REPLAY_ACTIONS", ()))
+                              getattr(workflow, "REPLAY_ACTIONS", ()),
+                              getattr(workflow, "STATELESS_ACTIONS", ()))
             match args.command:
                 case "serve":
                     serve(app, args.host, args.port)
@@ -75,7 +76,7 @@ def main(argv=None):
                     result = play(app, load_steps(args.scenario), args.run_id)
                 case _:
                     action = args.action if args.command == "call" else args.command
-                    body, replayed = app.dispatch(action, input_data(args), args.request_id)
+                    body, replayed = app.submit(action, input_data(args), args.request_id)
                     result = {"result": body, "replayed": replayed}
         print(encode(result))
         return 0

@@ -48,6 +48,8 @@ service/             业务服务包
     live_sources.py    Keep an ordered live feed with quarantined payloads and source binding epochs.
     strategy.py        Decision inputs, operator previews, and the service-specific policy.
     workflow.py        Wire the operator's actions to publication, input, and exposure transactions.
+    classroom.py       课堂选柜的不放回抽样概率、单班推荐与两班排课试排（纯函数）
+    classroom_store.py 柜册登记、抽样记录、排课单与门口凭课单号回读
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入
 docs/                API、运维与业务操作步骤

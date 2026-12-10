@@ -107,7 +107,7 @@ class Handler(BaseHTTPRequestHandler):
         identifiers = self.headers.get_all("Idempotency-Key", [])
         if len(identifiers) > 1:
             raise ServiceError(400, "invalid_request_id", "Provide one Idempotency-Key")
-        result, replayed = self.server.app.dispatch(
+        result, replayed = self.server.app.submit(
             unquote(parts[3]), decode(raw), identifiers[0] if identifiers else None,
         )
         return 200, {"result": result, "replayed": replayed}

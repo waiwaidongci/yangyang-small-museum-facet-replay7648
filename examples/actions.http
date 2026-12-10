@@ -152,3 +152,87 @@ Content-Type: application/json
   "audience": "guest",
   "accessible": true
 }
+
+###
+
+# 课堂选柜：单班试排，纯计算无副作用
+POST {{base}}/v1/actions/classroom-trial-cabinet
+Content-Type: application/json
+
+{
+  "cabinets": [
+    {"key": "cab-three", "stock": {"oak": 3, "walnut": 3}},
+    {"key": "cab-one", "stock": {"oak": 1, "walnut": 1}}
+  ],
+  "class": {"draws": 2, "wanted": ["oak", "walnut"], "mode": "all"}
+}
+
+###
+
+# 课堂选柜：两班连排试排（提前领牌 50% / 等头班报回 75%）
+POST {{base}}/v1/actions/classroom-trial-arrangement
+Content-Type: application/json
+
+{
+  "cabinets": [
+    {"key": "cab-north", "stock": {"oak": 1, "walnut": 1}},
+    {"key": "cab-south", "stock": {"oak": 1, "walnut": 1}}
+  ],
+  "classes": [
+    {"draws": 1, "wanted": ["oak", "walnut"], "mode": "any"},
+    {"draws": 1, "wanted": ["oak"], "mode": "all"}
+  ]
+}
+
+###
+
+# 登记柜册
+POST {{base}}/v1/actions/register-classroom-cabinet
+Content-Type: application/json
+
+{
+  "key": "cab-north",
+  "label": "north-cabinet",
+  "catalog_rank": 1,
+  "stock": {"oak": 1, "walnut": 1},
+  "at": 100
+}
+
+###
+
+# 落地等报回排课单
+POST {{base}}/v1/actions/schedule-classroom-arrangement
+Content-Type: application/json
+
+{
+  "schedule_id": "ticket-demo-1",
+  "mode": "deferred",
+  "at": 100,
+  "classes": [
+    {"draws": 1, "wanted": ["oak", "walnut"], "mode": "any"},
+    {"draws": 1, "wanted": ["oak"], "mode": "all"}
+  ]
+}
+
+###
+
+# 头班报回抽走的材质，触发后班柜牌发放
+POST {{base}}/v1/actions/record-classroom-draw
+Content-Type: application/json
+
+{
+  "draw_id": "draw-demo-1",
+  "schedule_id": "ticket-demo-1",
+  "cabinet": "cab-north",
+  "drawn": {"walnut": 1},
+  "at": 200,
+  "received": 210
+}
+
+###
+
+# 门口凭课单号回读
+POST {{base}}/v1/actions/read-classroom-schedule
+Content-Type: application/json
+
+{"schedule_id": "ticket-demo-1"}

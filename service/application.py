@@ -13,10 +13,25 @@ Action = Callable[[sqlite3.Connection, dict], dict]
 
 
 class Application:
-    def __init__(self, path, configure, actions: Mapping[str, Action], replay_actions=None):
+    def __init__(self, path, configure, actions: Mapping[str, Action], replay_actions=None,
+                 stateless_actions=None):
         self.storage = Storage(path, configure)
         self.actions = dict(actions)
         self.replay_actions = set(self.actions if replay_actions is None else replay_actions)
+        # 纯计算试排：不打开写事务、不写审计，也不占用任何样件。
+        self.stateless_actions = set(() if stateless_actions is None else stateless_actions)
+
+    def dispatch_stateless(self, action, data):
+        operation = self.actions.get(action)
+        if operation is None:
+            raise ServiceError(404, "unknown_action", f"No action named {action}")
+        try:
+            result = operation(None, data)
+        except (ValueError, KeyError, TypeError) as exc:
+            raise ServiceError(422, "invalid_action_input", str(exc)) from exc
+        if not isinstance(result, dict):
+            raise TypeError(f"Action {action} returned a non-object result")
+        return json.loads(encode(result)), False
 
     def dispatch(self, action, data, request_id=None):
         operation = self.actions.get(action)
@@ -59,6 +74,13 @@ class Application:
                 if getattr(exc, "sqlite_errorname", "") in {"SQLITE_BUSY", "SQLITE_LOCKED"}:
                     raise ServiceError(503, "database_busy", "State is busy. Retry the request.") from exc
                 raise
+
+    def submit(self, action, data, request_id=None):
+        if action in self.stateless_actions:
+            if request_id is not None and not REQUEST_ID.fullmatch(request_id):
+                raise ServiceError(400, "invalid_request_id", "Use 1–128 identifier characters")
+            return self.dispatch_stateless(action, data)
+        return self.dispatch(action, data, request_id)
 
     def recent_actions(self, limit=25):
         with self.storage.connection() as db:
